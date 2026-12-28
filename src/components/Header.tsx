@@ -28,10 +28,14 @@ export default function Header({
 				className
 			)}
 		>
-			<Logo
-				className="text-foreground h-6 w-auto cursor-pointer sm:h-7"
+			<button
+				aria-label="Kevin Beronilla, home"
+				className="cursor-pointer"
 				onClick={onLogoClick ?? (() => router.push('/'))}
-			/>
+				type="button"
+			>
+				<Logo className="text-foreground h-6 w-auto sm:h-7" />
+			</button>
 			<div className="flex items-center gap-2 sm:gap-6">
 				<CallsToAction
 					buttons={buttons}
@@ -40,6 +44,7 @@ export default function Header({
 						!hideCtaButtons &&
 							'pointer-events-auto *:translate-y-0 *:opacity-100'
 					)}
+					disabled={hideCtaButtons}
 					header
 				/>
 				<ThemeSwitch />

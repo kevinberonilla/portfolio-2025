@@ -34,13 +34,15 @@ export default function ProjectGallery({
 	const [thumbnailsLoaded, setThumbnailsLoaded] = useState(
 		projects.reduce(
 			(acc, project) => {
-				acc[project.slug] = false;
+				acc[project.slug] = !project.thumbnailUrl;
 
 				return acc;
 			},
 			{} as Record<string, boolean>
 		)
 	);
+
+	const [failedThumbnails, setFailedThumbnails] = useState<string[]>([]);
 
 	const totalThumbnailsLoaded = useMemo(
 		() => Object.values(thumbnailsLoaded).filter((loaded) => loaded).length,
@@ -66,6 +68,19 @@ export default function ProjectGallery({
 			}, Math.random() * 500);
 		},
 		[loaded]
+	);
+
+	const handleThumbnailError = useCallback(
+		(event: SyntheticEvent<HTMLImageElement>) => {
+			const slug = event.currentTarget.dataset.slug as string;
+
+			setFailedThumbnails((prevState) => [...prevState, slug]);
+			setThumbnailsLoaded((prevState) => ({
+				...prevState,
+				[slug]: true,
+			}));
+		},
+		[]
 	);
 
 	useEffect(() => {
@@ -110,20 +125,31 @@ export default function ProjectGallery({
 							}}
 							tabIndex={disabled ? -1 : 0}
 						>
-							<Image
-								alt={project.name}
-								className={cn(
-									'size-full origin-center scale-101 object-cover transition-transform duration-200',
-									'group-focus-within/tile:scale-110 group-focus-within/tile:blur-xs',
-									'group-hover/tile:scale-110 group-hover/tile:blur-xs'
-								)}
-								data-slug={project.slug}
-								height={400}
-								loading="eager"
-								onLoad={handleThumbnailLoad}
-								src={project.thumbnailUrl}
-								width={600}
-							/>
+							{project.thumbnailUrl &&
+							!failedThumbnails.includes(project.slug) ? (
+								<Image
+									alt={project.name}
+									className={cn(
+										'size-full origin-center scale-101 object-cover transition-transform duration-200',
+										'group-focus-within/tile:scale-110 group-focus-within/tile:blur-xs',
+										'group-hover/tile:scale-110 group-hover/tile:blur-xs'
+									)}
+									data-slug={project.slug}
+									height={400}
+									loading="eager"
+									onError={handleThumbnailError}
+									onLoad={handleThumbnailLoad}
+									src={project.thumbnailUrl}
+									width={600}
+								/>
+							) : (
+								<span
+									aria-hidden
+									className="bg-muted flex size-full items-center justify-center p-8 text-center text-sm font-bold group-focus-within/tile:opacity-0 group-hover/tile:opacity-0"
+								>
+									{project.name}
+								</span>
+							)}
 							<span
 								className={cn(
 									'bg-background/80 absolute -inset-1 z-10 flex flex-col gap-1 p-8',

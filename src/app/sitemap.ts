@@ -14,14 +14,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		select: 'fields.slug,fields.name',
 	});
 
-	if (error) {
-		console.error(error);
-
-		return [homepage];
-	}
-
-	if (!data) {
-		return [homepage];
+	if (error || !data) {
+		throw error ?? new Error('No project data was returned.');
 	}
 
 	const { projects } = data;

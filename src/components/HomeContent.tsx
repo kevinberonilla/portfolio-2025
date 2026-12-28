@@ -25,6 +25,7 @@ export default function HomeContent({ projects }: HomeContentProps) {
 	const [projectGalleryLoaded, setProjectGalleryLoaded] = useState(false);
 	const [projectGalleryEnabled, setProjectGalleryEnabled] = useState(false);
 	const mainContainerRef = useRef<HTMLDivElement>(null);
+	const previousPathnameRef = useRef(pathname);
 
 	const handleAllThumbnailsLoaded = useCallback(() => {
 		window.setTimeout(() => {
@@ -35,6 +36,18 @@ export default function HomeContent({ projects }: HomeContentProps) {
 			}, 800);
 		}, 400);
 	}, []);
+
+	useEffect(() => {
+		if (pathname === '/' && previousPathnameRef.current !== '/') {
+			mainContainerRef.current
+				?.querySelector<HTMLAnchorElement>(
+					`a[href="${previousPathnameRef.current}"]`
+				)
+				?.focus({ preventScroll: true });
+		}
+
+		previousPathnameRef.current = pathname;
+	}, [pathname]);
 
 	// Handle legacy hash links
 	useEffect(() => {
@@ -63,7 +76,11 @@ export default function HomeContent({ projects }: HomeContentProps) {
 						: () => router.back()
 				}
 			/>
-			<div className="overflow-y-auto" ref={mainContainerRef}>
+			<div
+				className="overflow-y-auto"
+				inert={pathname !== '/'}
+				ref={mainContainerRef}
+			>
 				<main>
 					<section
 						className={cn(

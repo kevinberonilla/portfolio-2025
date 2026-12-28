@@ -8,6 +8,7 @@ import {
 	RefObject,
 	useCallback,
 	useEffect,
+	useId,
 	useMemo,
 	useRef,
 	useState,
@@ -29,6 +30,8 @@ export default function ProjectContent({ mode, project }: ProjectContentProps) {
 	const router = useRouter();
 	const [mounted, setMounted] = useState(mode === 'page');
 	const [enabled, setEnabled] = useState(mode === 'page');
+	const containerRef = useRef<HTMLDivElement>(null);
+	const titleId = useId();
 	const tileElementBoxRef = useRef<DOMRect | undefined>(
 		typeof window !== 'undefined'
 			? window.document
@@ -99,13 +102,25 @@ export default function ProjectContent({ mode, project }: ProjectContentProps) {
 		};
 	}, [handleClose, mode, project.name, project.slug]);
 
+	useEffect(() => {
+		if (mode === 'modal') {
+			containerRef.current?.focus({ preventScroll: true });
+		}
+	}, [mode]);
+
 	return (
 		<div
 			className={cn(
 				'relative overflow-hidden',
 				mode === 'modal' &&
-					'bg-background absolute top-[6.125rem] left-0 z-10 h-[calc(100dvh_-_6.125rem)] w-full transition-[height,width,top,left] duration-300 sm:top-[6.5rem] sm:h-[calc(100dvh_-_6.5rem)]'
+					'bg-background absolute top-[6.125rem] left-0 z-10 h-[calc(100dvh_-_6.125rem)] w-full transition-[height,width,top,left] duration-300 outline-none sm:top-[6.5rem] sm:h-[calc(100dvh_-_6.5rem)]'
 			)}
+			ref={containerRef}
+			{...(mode === 'modal' && {
+				'aria-labelledby': titleId,
+				role: 'dialog',
+				tabIndex: -1,
+			})}
 			{...(!mounted &&
 				tileElementBoxRef.current && {
 					style: {
@@ -116,16 +131,18 @@ export default function ProjectContent({ mode, project }: ProjectContentProps) {
 					},
 				})}
 		>
-			<Image
-				alt={project.name}
-				className={cn(
-					'size-full origin-center scale-110 transform-gpu object-cover blur-xs',
-					mounted && 'blur-lg'
-				)}
-				height={400}
-				src={project.thumbnailUrl}
-				width={600}
-			/>
+			{project.thumbnailUrl && (
+				<Image
+					alt=""
+					className={cn(
+						'size-full origin-center scale-110 transform-gpu object-cover blur-xs',
+						mounted && 'blur-lg'
+					)}
+					height={400}
+					src={project.thumbnailUrl}
+					width={600}
+				/>
+			)}
 			<div className="bg-background/80 absolute inset-0 z-10" />
 			<div className="absolute inset-0 z-10 overflow-y-auto p-8">
 				<div
@@ -140,7 +157,10 @@ export default function ProjectContent({ mode, project }: ProjectContentProps) {
 								{project.name}
 							</h1>
 						) : (
-							<h2 className="text-2xl font-bold md:text-3xl">
+							<h2
+								className="text-2xl font-bold md:text-3xl"
+								id={titleId}
+							>
 								{project.name}
 							</h2>
 						)}
@@ -189,6 +209,10 @@ export default function ProjectContent({ mode, project }: ProjectContentProps) {
 												target="_blank"
 											>
 												{link.label}
+												<span className="sr-only">
+													{' '}
+													(opens in a new tab)
+												</span>
 											</Link>
 											{linkIndex !== links.length - 1 && (
 												<span className="mr-1">,</span>
@@ -204,7 +228,8 @@ export default function ProjectContent({ mode, project }: ProjectContentProps) {
 						</li>
 					</ul>
 					<Carousel
-						images={project.imageUrls ?? []}
+						images={project.carouselImages}
+						label={`${project.name} media`}
 						videos={project.videos ?? []}
 					/>
 				</div>

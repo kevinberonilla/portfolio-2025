@@ -1,5 +1,3 @@
-'use server';
-
 import HomeContent from '@/components/HomeContent';
 import { getProjects } from '@/services/projects';
 
@@ -8,14 +6,8 @@ export default async function HomeServerComponent() {
 		select: 'fields.categories,fields.name,fields.slug,fields.thumbnail',
 	});
 
-	if (error) {
-		console.error(error);
-
-		return null;
-	}
-
-	if (!data) {
-		return null;
+	if (error || !data) {
+		throw error ?? new Error('No project data was returned.');
 	}
 
 	const { projects } = data;

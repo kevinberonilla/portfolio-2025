@@ -25,11 +25,12 @@ const CallsToAction = forwardRef<HTMLDivElement, CallsToActionProps>(
 		return (
 			<div
 				className={cn('flex items-center gap-2.5', className)}
+				inert={disabled}
 				ref={ref}
 			>
 				{buttons.map((button) => (
 					<Button
-						aria-label={button.ariaLabel}
+						aria-label={`${button.ariaLabel} (opens in a new tab)`}
 						asChild
 						className={cn(
 							'cursor-pointer text-shadow-black/20 text-shadow-md',

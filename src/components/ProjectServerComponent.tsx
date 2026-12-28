@@ -1,5 +1,3 @@
-'use server';
-
 import { notFound } from 'next/navigation';
 import ProjectContent from '@/components/ProjectContent';
 import { getProjects } from '@/services/projects';

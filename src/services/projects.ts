@@ -1,6 +1,18 @@
-import { Asset, EntryProps } from 'contentful-management';
+import { PROJECTS_CACHE_VERSION } from '@/lib/constants';
 
-export type ProjectEntry = EntryProps<{
+interface Asset {
+	fields: {
+		description?: string;
+		file: { url: string };
+	};
+	sys: { id: string };
+}
+
+interface ProjectEntry {
+	fields: ProjectFields;
+}
+
+interface ProjectFields {
 	appExchangeListing?: string;
 	categories: string[];
 	contributions: string;
@@ -16,10 +28,15 @@ export type ProjectEntry = EntryProps<{
 	startYear?: number;
 	thumbnail: Pick<Asset, 'sys'>;
 	videos?: string[];
-}>;
+}
 
-export type Project = ProjectEntry['fields'] & {
-	imageUrls: string[];
+export interface ProjectImage {
+	alt: string;
+	url: string;
+}
+
+export type Project = ProjectFields & {
+	carouselImages: ProjectImage[];
 	thumbnailUrl: string;
 };
 
@@ -41,30 +58,28 @@ function buildProjects(projects: ProjectEntry[], assets: Asset[]): Project[] {
 	const formattedProjects: Project[] = [];
 
 	projects.forEach((project) => {
-		const imageUrls: string[] = project.fields.images?.length
-			? project.fields.images
-					.map((image) => {
-						const asset = assets.find(
-							(asset) => asset.sys.id === image.sys.id
-						);
-
-						return typeof asset?.fields.file.url === 'string'
-							? `https:${asset.fields.file.url}`
-							: '';
-					})
-					.filter((url) => url !== '')
-			: [];
+		const imageAssets = (project.fields.images ?? [])
+			.map((image) =>
+				assets.find((asset) => asset.sys.id === image.sys.id)
+			)
+			.filter((asset) => !!asset?.fields.file?.url) as Asset[];
+		const carouselImages = imageAssets.map((asset, assetIndex) => ({
+			alt:
+				asset.fields.description ||
+				`${project.fields.name}, image ${assetIndex + 1} of ${imageAssets.length}`,
+			url: `https:${asset.fields.file.url}`,
+		}));
 
 		const thumbnailAsset = assets.find(
 			(asset) => asset.sys.id === project.fields.thumbnail.sys.id
 		);
 		const thumbnailUrl =
-			typeof thumbnailAsset?.fields.file.url === 'string'
+			typeof thumbnailAsset?.fields.file?.url === 'string'
 				? `https:${thumbnailAsset.fields.file.url}`
 				: '';
 
 		formattedProjects.push({
-			imageUrls,
+			carouselImages,
 			thumbnailUrl,
 			...project.fields,
 		});
@@ -85,6 +100,7 @@ export async function getProjects({
 		const requestOptions = {
 			headers: projectsHeaders,
 			method: 'GET',
+			next: { revalidate: 3600, tags: [String(PROJECTS_CACHE_VERSION)] },
 			redirect: 'follow' as RequestRedirect,
 		};
 		const params = new URLSearchParams({
@@ -99,6 +115,13 @@ export async function getProjects({
 			`https://cdn.contentful.com/spaces/${process.env.CONTENTFUL_SPACE_ID}/entries?${params.toString()}`,
 			requestOptions
 		);
+
+		if (!response.ok) {
+			throw new Error(
+				`Contentful request failed with status ${response.status}.`
+			);
+		}
+
 		const responseJson = await response.json();
 		const projects = buildProjects(
 			responseJson.items,
