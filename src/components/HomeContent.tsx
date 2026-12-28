@@ -17,6 +17,7 @@ interface HomeContentProps {
 export default function HomeContent({ projects }: HomeContentProps) {
 	const router = useRouter();
 	const pathname = usePathname();
+	const projectOpen = pathname.startsWith('/projects/');
 	const { inView: ctaInView, ref: ctaRef } = useInView({
 		fallbackInView: true,
 		initialInView: true,
@@ -38,7 +39,7 @@ export default function HomeContent({ projects }: HomeContentProps) {
 	}, []);
 
 	useEffect(() => {
-		if (pathname === '/' && previousPathnameRef.current !== '/') {
+		if (!projectOpen && previousPathnameRef.current !== pathname) {
 			mainContainerRef.current
 				?.querySelector<HTMLAnchorElement>(
 					`a[href="${previousPathnameRef.current}"]`
@@ -47,7 +48,7 @@ export default function HomeContent({ projects }: HomeContentProps) {
 		}
 
 		previousPathnameRef.current = pathname;
-	}, [pathname]);
+	}, [pathname, projectOpen]);
 
 	// Handle legacy hash links
 	useEffect(() => {
@@ -64,10 +65,10 @@ export default function HomeContent({ projects }: HomeContentProps) {
 				buttons={getCtaButtons(true)}
 				className="relative z-20"
 				hideCtaButtons={
-					(!projectGalleryEnabled || ctaInView) && pathname === '/'
+					(!projectGalleryEnabled || ctaInView) && !projectOpen
 				}
 				onLogoClick={
-					pathname === '/'
+					!projectOpen
 						? () =>
 								mainContainerRef.current?.scrollTo({
 									behavior: 'smooth',
@@ -78,7 +79,7 @@ export default function HomeContent({ projects }: HomeContentProps) {
 			/>
 			<div
 				className="overflow-y-auto"
-				inert={pathname !== '/'}
+				inert={projectOpen}
 				ref={mainContainerRef}
 			>
 				<main>
@@ -124,7 +125,7 @@ export default function HomeContent({ projects }: HomeContentProps) {
 							</p>
 							<CallsToAction
 								buttons={getCtaButtons()}
-								disabled={pathname !== '/'}
+								disabled={projectOpen}
 								ref={ctaRef}
 							/>
 						</div>
@@ -136,7 +137,7 @@ export default function HomeContent({ projects }: HomeContentProps) {
 								projectGalleryLoaded && 'mt-0 md:mt-0',
 								projectGalleryEnabled && 'pointer-events-auto'
 							)}
-							disabled={pathname !== '/'}
+							disabled={projectOpen}
 							loaded={projectGalleryLoaded}
 							onAllThumbnailsLoaded={handleAllThumbnailsLoaded}
 							projects={projects}
