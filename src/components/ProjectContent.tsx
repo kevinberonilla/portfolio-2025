@@ -116,7 +116,7 @@ export default function ProjectContent({ mode, project }: ProjectContentProps) {
 			className={cn(
 				'relative overflow-hidden',
 				mode === 'modal' &&
-					'bg-background absolute top-[6.125rem] left-0 z-10 h-[calc(100dvh_-_6.125rem)] w-full transition-[height,width,top,left] duration-300 outline-none sm:top-[6.5rem] sm:h-[calc(100dvh_-_6.5rem)]'
+					'bg-background fixed top-[6.125rem] left-0 z-10 h-[calc(100dvh_-_6.125rem)] w-full transition-[height,width,top,left] duration-300 outline-none sm:top-[6.5rem] sm:h-[calc(100dvh_-_6.5rem)]'
 			)}
 			ref={containerRef}
 			{...(mode === 'modal' && {
