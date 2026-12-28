@@ -79,28 +79,31 @@ export default function ProjectContent({ mode, project }: ProjectContentProps) {
 	}, [mode, router]);
 
 	useEffect(() => {
-		if (mode === 'page') {
-			return;
-		}
-
 		const handleKeyDown = (event: KeyboardEvent) => {
 			if (event.key === 'Escape') {
 				handleClose();
 			}
 		};
 
-		window.document.title = `${project.name} | ${SITE_TITLE}`;
 		window.addEventListener('keydown', handleKeyDown);
+
+		return () => {
+			window.removeEventListener('keydown', handleKeyDown);
+		};
+	}, [handleClose]);
+
+	useEffect(() => {
+		if (mode === 'page') {
+			return;
+		}
+
+		window.document.title = `${project.name} | ${SITE_TITLE}`;
 		setMounted(true);
 
 		window.setTimeout(() => {
 			setEnabled(true);
 		}, 300);
-
-		return () => {
-			window.removeEventListener('keydown', handleKeyDown);
-		};
-	}, [handleClose, mode, project.name, project.slug]);
+	}, [mode, project.name]);
 
 	useEffect(() => {
 		if (mode === 'modal') {

@@ -3,9 +3,9 @@
 import Image from 'next/image';
 import {
 	useCallback,
+	useEffect,
 	useRef,
 	useState,
-	KeyboardEvent,
 	MouseEvent,
 	useMemo,
 } from 'react';
@@ -61,15 +61,32 @@ export default function Carousel({
 		}
 	}, [activeIndex, images.length, videos.length]);
 
-	function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-		if (event.key === 'ArrowLeft') {
-			event.preventDefault();
-			back();
-		} else if (event.key === 'ArrowRight') {
-			event.preventDefault();
-			next();
-		}
-	}
+	useEffect(() => {
+		const handleKeydown = (event: KeyboardEvent) => {
+			if (
+				event.altKey ||
+				event.ctrlKey ||
+				event.metaKey ||
+				event.shiftKey
+			) {
+				return;
+			}
+
+			if (event.key === 'ArrowLeft') {
+				event.preventDefault();
+				back();
+			} else if (event.key === 'ArrowRight') {
+				event.preventDefault();
+				next();
+			}
+		};
+
+		window.addEventListener('keydown', handleKeydown);
+
+		return () => {
+			window.removeEventListener('keydown', handleKeydown);
+		};
+	}, [back, next]);
 
 	function handleCarouselScroll() {
 		if (carousel.current) {
@@ -93,7 +110,6 @@ export default function Carousel({
 		<div
 			aria-label={label}
 			className={cn('relative', className)}
-			onKeyDown={handleKeyDown}
 			role="group"
 		>
 			<div
