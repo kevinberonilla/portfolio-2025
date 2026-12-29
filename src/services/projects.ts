@@ -1,4 +1,4 @@
-import { PROJECTS_CACHE_VERSION } from '@/lib/constants';
+import { PROJECTS_CACHE_TAG } from '@/lib/constants';
 
 interface Asset {
 	fields: {
@@ -100,7 +100,7 @@ export async function getProjects({
 		const requestOptions = {
 			headers: projectsHeaders,
 			method: 'GET',
-			next: { revalidate: 3600, tags: [String(PROJECTS_CACHE_VERSION)] },
+			next: { revalidate: 3600, tags: [PROJECTS_CACHE_TAG] },
 			redirect: 'follow' as RequestRedirect,
 		};
 		const params = new URLSearchParams({

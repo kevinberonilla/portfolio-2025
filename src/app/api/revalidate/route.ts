@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'crypto';
 import { revalidateTag } from 'next/cache';
 import { NextRequest, NextResponse } from 'next/server';
-import { PROJECTS_CACHE_VERSION } from '@/lib/constants';
+import { PROJECTS_CACHE_TAG } from '@/lib/constants';
 
 function secretsMatch(received: string, expected: string) {
 	const hash = (value: string) => createHash('sha256').update(value).digest();
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
 		return NextResponse.json({ message: 'Unauthorized.' }, { status: 401 });
 	}
 
-	revalidateTag(String(PROJECTS_CACHE_VERSION));
+	revalidateTag(PROJECTS_CACHE_TAG);
 
 	return NextResponse.json({ revalidated: true });
 }
